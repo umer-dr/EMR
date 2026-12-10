@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="description" content="Huebloom — a unique color-resonance garden. Paint floating motes, chain blooms, weave living auroras." />
+  <title>Huebloom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%232ec4b6'/%3E%3Cstop offset='.5' stop-color='%23f0c85a'/%3E%3Cstop offset='1' stop-color='%23ff6b4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #061018;
+      --mist: #9ec9c0;
+      --foam: #e8f6f1;
+      --coral: #ff6b4a;
+      --gold: #f0c85a;
+      --teal: #2ec4b6;
+      --deep: #0a2430;
+      --panel: rgba(8, 28, 36, 0.72);
+      --glow: rgba(46, 196, 182, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--foam);
+      font-family: "Outfit", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(120% 80% at 15% 10%, rgba(46, 196, 182, 0.18), transparent 50%),
+        radial-gradient(90% 70% at 85% 20%, rgba(255, 107, 74, 0.12), transparent 45%),
+        radial-gradient(70% 60% at 50% 100%, rgba(240, 200, 90, 0.1), transparent 50%),
+        linear-gradient(165deg, #041018 0%, #0a2430 45%, #071820 100%);
+    }
+
+    canvas#world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 5;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .brand {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: clamp(3.2rem, 12vw, 6.5rem);
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      background: linear-gradient(120deg, #2ec4b6 0%, #f0c85a 45%, #ff6b4a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: brandPulse 5s ease-in-out infinite;
+      text-align: center;
+    }
+
+    @keyframes brandPulse {
+      0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+      50% { filter: hue-rotate(18deg) brightness(1.08); }
+    }
+
+    .tagline {
+      margin-top: 1rem;
+      max-width: 26rem;
+      text-align: center;
+      color: var(--mist);
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      line-height: 1.45;
+      opacity: 0;
+      animation: riseIn 0.8s 0.25s ease forwards;
+    }
+
+    .hint {
+      margin-top: 0.75rem;
+      color: rgba(232, 246, 241, 0.55);
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 22rem;
+      opacity: 0;
+      animation: riseIn 0.8s 0.4s ease forwards;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: riseIn 0.8s 0.55s ease forwards;
+    }
+
+    button {
+      font-family: "Outfit", sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 0.85rem 1.6rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      color: #041018;
+      background: linear-gradient(120deg, #2ec4b6, #f0c85a);
+      box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.4);
+      animation: ctaGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes ctaGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.35); }
+      50% { box-shadow: 0 0 28px 4px rgba(46, 196, 182, 0.35); }
+    }
+
+    .btn-ghost {
+      color: var(--foam);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(158, 201, 192, 0.35);
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+    }
+
+    #hud.active { display: block; }
+
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .stat {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(158, 201, 192, 0.18);
+      border-radius: 1rem;
+      padding: 0.55rem 0.85rem;
+      min-width: 5.5rem;
+    }
+
+    .stat label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(158, 201, 192, 0.75);
+    }
+
+    .stat strong {
+      font-family: "Syne", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .targets {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 14rem;
+    }
+
+    .target-chip {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 12px currentColor;
+      position: relative;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .target-chip.done {
+      transform: scale(0.7);
+      opacity: 0.35;
+    }
+
+    .target-chip::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      animation: orbitSpin 8s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .bottom-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 1.1rem;
+      transform: translateX(-50%);
+      width: min(92vw, 420px);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .coach {
+      font-size: 0.85rem;
+      color: rgba(232, 246, 241, 0.8);
+      text-align: center;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(158, 201, 192, 0.18);
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      transition: opacity 0.3s ease;
+    }
+
+    .hue-strip {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+      padding: 5px;
+      background: rgba(8, 28, 36, 0.75);
+      border: 1px solid rgba(158, 201, 192, 0.25);
+      backdrop-filter: blur(12px);
+      position: relative;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .hue-rail {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        hsl(0, 85%, 60%),
+        hsl(40, 90%, 58%),
+        hsl(80, 75%, 50%),
+        hsl(140, 70%, 48%),
+        hsl(180, 75%, 50%),
+        hsl(220, 80%, 60%),
+        hsl(280, 70%, 58%),
+        hsl(320, 80%, 58%),
+        hsl(360, 85%, 60%)
+      );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hue-knob {
+      position: absolute;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
+      margin-left: -14px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.45), 0 0 18px currentColor;
+      pointer-events: none;
+      transition: left 0.05s linear;
+    }
+
+    .how-card {
+      max-width: 28rem;
+      margin-top: 1.25rem;
+      background: var(--panel);
+      border: 1px solid rgba(158, 201, 192, 0.22);
+      border-radius: 1.25rem;
+      padding: 1.1rem 1.25rem;
+      color: var(--mist);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      opacity: 0;
+      animation: riseIn 0.8s 0.35s ease forwards;
+    }
+
+    .how-card ol {
+      margin: 0.6rem 0 0 1.1rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .end-score {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      font-weight: 800;
+      margin-top: 0.5rem;
+      background: linear-gradient(120deg, #f0c85a, #2ec4b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 22%;
+      transform: translate(-50%, -10px);
+      z-index: 6;
+      pointer-events: none;
+      font-family: "Syne", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.35s ease;
+      text-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .combo-ring {
+      position: absolute;
+      right: 1rem;
+      bottom: 6.5rem;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      background: rgba(8, 28, 36, 0.55);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .combo-ring.on { display: flex; }
+
+    @media (max-width: 520px) {
+      .top-bar { padding: 0.7rem; }
+      .stat { min-width: 4.5rem; padding: 0.45rem 0.65rem; }
+      .bottom-dock { bottom: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="world"></canvas>
+
+    <div id="title" class="screen">
+      <div class="brand">HUEBLOOM</div>
+      <p class="tagline">Paint floating motes until they resonate — then bloom them into living auroras.</p>
+      <p class="hint">A color-resonance garden. No levels copied from elsewhere — just hue, pulse, and bloom.</p>
+      <div class="cta-row">
+        <button class="btn-primary" id="playBtn" type="button">Start blooming</button>
+        <button class="btn-ghost" id="howBtn" type="button">How to play</button>
+      </div>
+    </div>
+
+    <div id="how" class="screen hidden">
+      <div class="brand" style="font-size: clamp(2rem, 8vw, 3.5rem)">How it works</div>
+      <div class="how-card">
+        <ol>
+          <li>Slide the color ribbon to choose your <strong style="color:#fff">voice hue</strong>.</li>
+          <li>Tap near motes to <strong style="color:#fff">paint</strong> them toward that hue.</li>
+          <li>When a cluster matches, tap the glowing heart to <strong style="color:#fff">bloom</strong>.</li>
+          <li>Hit the floating target hues before time fades — chain blooms for combos.</li>
+          <li>Complementary mixes spark <strong style="color:#fff">prism bursts</strong> for bonus score.</li>
+        </ol>
+      </div>
+      <div class="cta-row">
+        <button class="btn-primary" id="howPlayBtn" type="button">Play now</button>
+        <button class="btn-ghost" id="howBackBtn" type="button">Back</button>
+      </div>
+    </div>
+
+    <div id="end" class="screen hidden">
+      <div class="brand" style="font-size: clamp(2.2rem, 9vw, 4rem)">Garden sealed</div>
+      <div class="end-score" id="finalScore">0</div>
+      <p class="tagline" id="endBlurb" style="animation: none; opacity: 1">Your aurora settled into the night.</p>
+      <div class="cta-row" style="animation: none; opacity: 1">
+        <button class="btn-primary" id="againBtn" type="button">Bloom again</button>
+        <button class="btn-ghost" id="menuBtn" type="button">Menu</button>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="top-bar">
+        <div style="display:flex; gap:0.5rem;">
+          <div class="stat"><label>Score</label><strong id="scoreVal">0</strong></div>
+          <div class="stat"><label>Time</label><strong id="timeVal">60</strong></div>
+        </div>
+        <div>
+          <div style="font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(158,201,192,0.75); text-align:right; margin-bottom:0.35rem;">Targets</div>
+          <div class="targets" id="targets"></div>
+        </div>
+      </div>
+
+      <div class="combo-ring" id="comboRing">x2</div>
+
+      <div class="bottom-dock">
+        <div class="coach" id="coach">Slide a color, then tap motes to paint them</div>
+        <div class="hue-strip" id="hueStrip" aria-label="Choose hue">
+          <div class="hue-rail">
+            <div class="hue-knob" id="hueKnob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("world");
+      const ctx = canvas.getContext("2d");
+      const titleScreen = document.getElementById("title");
+      const howScreen = document.getElementById("how");
+      const endScreen = document.getElementById("end");
+      const hud = document.getElementById("hud");
+      const scoreVal = document.getElementById("scoreVal");
+      const timeVal = document.getElementById("timeVal");
+      const targetsEl = document.getElementById("targets");
+      const coach = document.getElementById("coach");
+      const hueStrip = document.getElementById("hueStrip");
+      const hueKnob = document.getElementById("hueKnob");
+      const toast = document.getElementById("toast");
+      const comboRing = document.getElementById("comboRing");
+      const finalScore = document.getElementById("finalScore");
+      const endBlurb = document.getElementById("endBlurb");
+
+      const ROUND_SECONDS = 75;
+      const TARGET_COUNT = 4;
+
+      let W = 0, H = 0, dpr = 1;
+      let running = false;
+      let lastT = 0;
+      let score = 0;
+      let timeLeft = ROUND_SECONDS;
+      let playerHue = 170;
+      let combo = 0;
+      let comboTimer = 0;
+      let motes = [];
+      let particles = [];
+      let ripples = [];
+      let auroras = [];
+      let targets = [];
+      let pointer = { x: 0, y: 0, down: false };
+      let hueDragging = false;
+      let ambientPhase = 0;
+      let paintedOnce = false;
+      let bloomedOnce = false;
+      let toastTimer = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function hsl(h, s = 70, l = 55, a = 1) {
+        return `hsla(${((h % 360) + 360) % 360}, ${s}%, ${l}%, ${a})`;
+      }
+
+      function hueDist(a, b) {
+        const d = Math.abs(((a - b + 540) % 360) - 180);
+        return d;
+      }
+
+      function isComplementary(a, b) {
+        return Math.abs(hueDist(a, b) - 180) < 28;
+      }
+
+      function isClose(a, b, tol = 28) {
+        return hueDist(a, b) <= tol;
+      }
+
+      function rand(a, b) {
+        return a + Math.random() * (b - a);
+      }
+
+      function pickTargetHues() {
+        const base = rand(0, 360);
+        const offsets = [0, 55, 130, 200].sort(() => Math.random() - 0.5);
+        return offsets.slice(0, TARGET_COUNT).map((o, i) => ({
+          hue: (base + o + i * 17) % 360,
+          done: false,
+        }));
+      }
+
+      function renderTargets() {
+        targetsEl.innerHTML = "";
+        targets.forEach((t, i) => {
+          const el = document.createElement("div");
+          el.className = "target-chip" + (t.done ? " done" : "");
+          el.style.background = hsl(t.hue, 80, 58);
+          el.style.color = hsl(t.hue, 80, 58);
+          el.title = `Target ${i + 1}`;
+          targetsEl.appendChild(el);
+        });
+      }
+
+      function spawnMote(forced) {
+        const margin = 40;
+        return {
+          x: forced?.x ?? rand(margin, W - margin),
+          y: forced?.y ?? rand(margin + 70, H - 140),
+          vx: rand(-18, 18),
+          vy: rand(-14, 14),
+          r: rand(14, 28),
+          hue: forced?.hue ?? rand(0, 360),
+          pulse: rand(0, Math.PI * 2),
+          life: 1,
+          heat: 0,
+        };
+      }
+
+      function seedField() {
+        motes = [];
+        const count = Math.max(18, Math.floor((W * H) / 38000));
+        for (let i = 0; i < count; i++) motes.push(spawnMote());
+      }
+
+      function setHueFromClientX(clientX) {
+        const rect = hueStrip.getBoundingClientRect();
+        const t = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        playerHue = t * 360;
+        updateHueKnob();
+      }
+
+      function updateHueKnob() {
+        const pct = (playerHue / 360) * 100;
+        hueKnob.style.left = pct + "%";
+        hueKnob.style.background = hsl(playerHue, 85, 55);
+        hueKnob.style.color = hsl(playerHue, 85, 55);
+      }
+
+      function showToast(msg, color) {
+        toast.textContent = msg;
+        toast.style.color = color || "#f0c85a";
+        toast.classList.add("show");
+        toastTimer = 1.1;
+      }
+
+      function updateComboUI() {
+        if (combo >= 2) {
+          comboRing.classList.add("on");
+          comboRing.textContent = `x${combo}`;
+          comboRing.style.boxShadow = `0 0 20px ${hsl(playerHue, 80, 55, 0.55)}`;
+          comboRing.style.color = hsl(playerHue, 85, 65);
+        } else {
+          comboRing.classList.remove("on");
+        }
+      }
+
+      function paintAt(x, y) {
+        paintedOnce = true;
+        ripples.push({ x, y, r: 8, max: 90, hue: playerHue, life: 1 });
+
+        let hit = 0;
+        for (const m of motes) {
+          const dx = m.x - x;
+          const dy = m.y - y;
+          const dist = Math.hypot(dx, dy);
+          const reach = 110 + m.r;
+          if (dist < reach) {
+            hit++;
+            const influence = 1 - dist / reach;
+            const step = 18 * influence;
+            const diff = ((playerHue - m.hue + 540) % 360) - 180;
+            m.hue = (m.hue + Math.sign(diff) * Math.min(Math.abs(diff), step) + 360) % 360;
+            m.heat = Math.min(1, m.heat + 0.35 * influence);
+            m.vx += (x - m.x) * 0.015 * influence;
+            m.vy += (y - m.y) * 0.015 * influence;
+
+            if (isComplementary(m.hue, playerHue) && influence > 0.45) {
+              burst(m.x, m.y, m.hue, 10, true);
+              score += 15 * Math.max(1, combo);
+              scoreVal.textContent = String(score);
+              showToast("Prism spark!", hsl((m.hue + playerHue) / 2, 90, 65));
+            }
+          }
+        }
+
+        if (!bloomedOnce && hit > 0) {
+          coach.textContent = "Paint a matching cluster, then tap its glowing heart";
+        }
+      }
+
+      function tryBloom(x, y) {
+        // Find densest close-hue cluster near pointer
+        let best = null;
+        for (let i = 0; i < motes.length; i++) {
+          const a = motes[i];
+          const d = Math.hypot(a.x - x, a.y - y);
+          if (d > a.r + 36) continue;
+
+          const group = [a];
+          for (let j = 0; j < motes.length; j++) {
+            if (i === j) continue;
+            const b = motes[j];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < 95 && isClose(a.hue, b.hue, 26)) {
+              group.push(b);
+            }
+          }
+
+          if (group.length >= 3) {
+            const avgHue = group.reduce((s, m) => s + m.hue, 0) / group.length;
+            if (!best || group.length > best.group.length) {
+              best = { group, avgHue, x: a.x, y: a.y };
+            }
+          }
+        }
+
+        if (!best) return false;
+
+        bloomedOnce = true;
+        const matchedTarget = targets.find((t) => !t.done && isClose(t.hue, best.avgHue, 30));
+        const mult = Math.max(1, combo);
+        let gained = best.group.length * 40 * mult;
+        if (matchedTarget) {
+          matchedTarget.done = true;
+          gained += 220 * mult;
+          showToast("Target bloom!", hsl(matchedTarget.hue, 85, 62));
+          renderTargets();
+        } else {
+          showToast(combo >= 2 ? `Chain x${combo}!` : "Bloom!", hsl(best.avgHue, 85, 60));
+        }
+
+        score += gained;
+        scoreVal.textContent = String(score);
+        combo = Math.min(8, combo + 1);
+        comboTimer = 3.2;
+        updateComboUI();
+
+        for (const m of best.group) {
+          burst(m.x, m.y, m.hue, 18, false);
+          m.life = 0;
+        }
+        auroras.push({
+          x: best.x,
+          y: best.y,
+          hue: best.avgHue,
+          life: 1,
+          size: 40 + best.group.length * 12,
+        });
+
+        // Respawn replacements near edges
+        const need = best.group.length;
+        motes = motes.filter((m) => m.life > 0);
+        for (let i = 0; i < need; i++) {
+          const edge = Math.floor(Math.random() * 4);
+          let x0, y0;
+          if (edge === 0) { x0 = rand(0, W); y0 = -20; }
+          else if (edge === 1) { x0 = W + 20; y0 = rand(0, H); }
+          else if (edge === 2) { x0 = rand(0, W); y0 = H + 20; }
+          else { x0 = -20; y0 = rand(0, H); }
+          motes.push(spawnMote({ x: x0, y: y0, hue: rand(0, 360) }));
+        }
+
+        if (targets.every((t) => t.done)) {
+          endRound(true);
+        } else {
+          coach.textContent = matchedTarget
+            ? "Beautiful — chase the next target hue"
+            : "Keep painting toward the orbiting targets";
+        }
+        return true;
+      }
+
+      function burst(x, y, hue, n, prism) {
+        for (let i = 0; i < n; i++) {
+          const ang = rand(0, Math.PI * 2);
+          const spd = rand(40, 160);
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: rand(0.5, 1),
+            r: rand(2, 5),
+            hue: prism ? (hue + rand(-40, 40) + i * 12) % 360 : hue + rand(-12, 12),
+            prism,
+          });
+        }
+      }
+
+      function startGame() {
+        titleScreen.classList.add("hidden");
+        howScreen.classList.add("hidden");
+        endScreen.classList.add("hidden");
+        hud.classList.add("active");
+        score = 0;
+        timeLeft = ROUND_SECONDS;
+        combo = 0;
+        comboTimer = 0;
+        particles = [];
+        ripples = [];
+        auroras = [];
+        paintedOnce = false;
+        bloomedOnce = false;
+        playerHue = 170;
+        targets = pickTargetHues();
+        renderTargets();
+        updateHueKnob();
+        updateComboUI();
+        scoreVal.textContent = "0";
+        timeVal.textContent = String(Math.ceil(timeLeft));
+        coach.textContent = "Slide a color, then tap motes to paint them";
+        seedField();
+        running = true;
+        lastT = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      function endRound(perfect) {
+        running = false;
+        hud.classList.remove("active");
+        finalScore.textContent = String(score);
+        if (perfect) {
+          endBlurb.textContent = "Every target resonated. The night keeps your aurora.";
+        } else if (score > 1800) {
+          endBlurb.textContent = "A vivid garden — the spectrum still hums.";
+        } else if (score > 800) {
+          endBlurb.textContent = "Soft blooms settled into the mist.";
+        } else {
+          endBlurb.textContent = "A quiet start. Try painting larger clusters next time.";
+        }
+        endScreen.classList.remove("hidden");
+      }
+
+      function update(dt) {
+        ambientPhase += dt;
+        timeLeft -= dt;
+        timeVal.textContent = String(Math.max(0, Math.ceil(timeLeft)));
+        if (timeLeft <= 0) {
+          endRound(false);
+          return;
+        }
+
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            combo = 0;
+            updateComboUI();
+          }
+        }
+
+        if (toastTimer > 0) {
+          toastTimer -= dt;
+          if (toastTimer <= 0) toast.classList.remove("show");
+        }
+
+        // Ambient drift + soft mutual attraction for similar hues
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          m.pulse += dt * 2.2;
+          m.heat = Math.max(0, m.heat - dt * 0.35);
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.vx *= 0.992;
+          m.vy *= 0.992;
+          m.vx += Math.sin(ambientPhase * 0.7 + i) * 6 * dt;
+          m.vy += Math.cos(ambientPhase * 0.55 + i * 0.7) * 5 * dt;
+
+          // Soft flocking toward similar hues
+          for (let j = i + 1; j < motes.length; j++) {
+            const o = motes[j];
+            const dx = o.x - m.x;
+            const dy = o.y - m.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < 130 && isClose(m.hue, o.hue, 30)) {
+              const pull = (1 - dist / 130) * 12 * dt;
+              m.vx += (dx / dist) * pull;
+              m.vy += (dy / dist) * pull;
+              o.vx -= (dx / dist) * pull;
+              o.vy -= (dy / dist) * pull;
+            } else if (dist < 55) {
+              const push = (1 - dist / 55) * 28 * dt;
+              m.vx -= (dx / dist) * push;
+              m.vy -= (dy / dist) * push;
+              o.vx += (dx / dist) * push;
+              o.vy += (dy / dist) * push;
+            }
+          }
+
+          const pad = m.r + 8;
+          if (m.x < pad) { m.x = pad; m.vx *= -0.8; }
+          if (m.x > W - pad) { m.x = W - pad; m.vx *= -0.8; }
+          if (m.y < pad + 60) { m.y = pad + 60; m.vy *= -0.8; }
+          if (m.y > H - pad - 110) { m.y = H - pad - 110; m.vy *= -0.8; }
+        }
+
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+          p.life -= dt * (p.prism ? 0.7 : 1.1);
+        }
+        particles = particles.filter((p) => p.life > 0);
+
+        for (const r of ripples) {
+          r.r += 120 * dt;
+          r.life -= dt * 1.4;
+        }
+        ripples = ripples.filter((r) => r.life > 0);
+
+        for (const a of auroras) {
+          a.life -= dt * 0.35;
+          a.size += 40 * dt;
+        }
+        auroras = auroras.filter((a) => a.life > 0);
+      }
+
+      function drawClusterHints() {
+        // Bright pulsing bloom marker on ready clusters
+        const seen = new Set();
+        for (let i = 0; i < motes.length; i++) {
+          if (seen.has(i)) continue;
+          const a = motes[i];
+          const groupIdx = [i];
+          for (let j = 0; j < motes.length; j++) {
+            if (i === j) continue;
+            const b = motes[j];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < 95 && isClose(a.hue, b.hue, 26)) {
+              groupIdx.push(j);
+            }
+          }
+          if (groupIdx.length >= 3) {
+            groupIdx.forEach((k) => seen.add(k));
+            let cx = 0, cy = 0, hue = 0;
+            for (const k of groupIdx) {
+              cx += motes[k].x;
+              cy += motes[k].y;
+              hue += motes[k].hue;
+            }
+            cx /= groupIdx.length;
+            cy /= groupIdx.length;
+            hue /= groupIdx.length;
+            const beat = 0.85 + Math.sin(ambientPhase * 6) * 0.2;
+
+            // Outer ring so the ready cluster reads clearly
+            ctx.beginPath();
+            ctx.arc(cx, cy, 34 * beat, 0, Math.PI * 2);
+            ctx.strokeStyle = hsl(hue, 90, 75, 0.55);
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18 * beat, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = hsl(hue, 95, 65, 1);
+            ctx.shadowBlur = 28;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 11 * beat, 0, Math.PI * 2);
+            ctx.fillStyle = hsl(hue, 95, 58, 1);
+            ctx.fill();
+
+            // Tiny "bloom" label tick
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            ctx.font = "700 11px Outfit, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("BLOOM", cx, cy + 28 * beat);
+          }
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Living backdrop wash from player hue
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.35, 20, W * 0.5, H * 0.4, Math.max(W, H) * 0.7);
+        g.addColorStop(0, hsl(playerHue, 60, 35, 0.12));
+        g.addColorStop(0.55, hsl((playerHue + 40) % 360, 50, 25, 0.06));
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const a of auroras) {
+          const ag = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, a.size);
+          ag.addColorStop(0, hsl(a.hue, 90, 70, 0.35 * a.life));
+          ag.addColorStop(0.45, hsl((a.hue + 30) % 360, 80, 55, 0.18 * a.life));
+          ag.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = ag;
+          ctx.fillRect(a.x - a.size, a.y - a.size, a.size * 2, a.size * 2);
+        }
+
+        for (const r of ripples) {
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = hsl(r.hue, 80, 65, r.life * 0.55);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        for (const m of motes) {
+          const breathe = 1 + Math.sin(m.pulse) * 0.08 + m.heat * 0.12;
+          const rad = m.r * breathe;
+          const glow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, rad * 2.2);
+          glow.addColorStop(0, hsl(m.hue, 85, 62, 0.95));
+          glow.addColorStop(0.35, hsl(m.hue, 75, 50, 0.55));
+          glow.addColorStop(1, hsl(m.hue, 70, 40, 0));
+          ctx.beginPath();
+          ctx.fillStyle = glow;
+          ctx.arc(m.x, m.y, rad * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.fillStyle = hsl(m.hue, 80, 68, 0.9);
+          ctx.arc(m.x - rad * 0.2, m.y - rad * 0.25, rad * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawClusterHints();
+
+        for (const p of particles) {
+          ctx.beginPath();
+          ctx.fillStyle = hsl(p.hue, p.prism ? 95 : 80, p.prism ? 70 : 60, Math.max(0, p.life));
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pointer ghost
+        if (running) {
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, 12, 0, Math.PI * 2);
+          ctx.strokeStyle = hsl(playerHue, 85, 65, 0.55);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function loop(now) {
+        if (!running) {
+          drawTitleAmbient(now);
+          return;
+        }
+        const dt = Math.min(0.033, (now - lastT) / 1000);
+        lastT = now;
+        update(dt);
+        draw();
+        if (running) requestAnimationFrame(loop);
+        else requestAnimationFrame(loop);
+      }
+
+      // Soft idle animation on menus
+      let titleMotes = [];
+      function ensureTitleMotes() {
+        if (titleMotes.length) return;
+        for (let i = 0; i < 24; i++) {
+          titleMotes.push({
+            x: rand(0, W || window.innerWidth),
+            y: rand(0, H || window.innerHeight),
+            r: rand(10, 26),
+            hue: rand(0, 360),
+            ph: rand(0, Math.PI * 2),
+            sp: rand(0.4, 1.2),
+          });
+        }
+      }
+
+      function drawTitleAmbient(now) {
+        ensureTitleMotes();
+        const t = now / 1000;
+        ctx.clearRect(0, 0, W, H);
+        for (const m of titleMotes) {
+          const x = m.x + Math.sin(t * m.sp + m.ph) * 30;
+          const y = m.y + Math.cos(t * m.sp * 0.8 + m.ph) * 22;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, m.r * 2);
+          g.addColorStop(0, hsl(m.hue + t * 12, 75, 58, 0.55));
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, m.r * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function clientToCanvas(e) {
+        const src = e.touches ? e.touches[0] || e.changedTouches[0] : e;
+        return { x: src.clientX, y: src.clientY };
+      }
+
+      function onPointerDown(e) {
+        if (!running) return;
+        if (e.target.closest && e.target.closest("#hueStrip")) return;
+        e.preventDefault();
+        const { x, y } = clientToCanvas(e);
+        pointer.x = x;
+        pointer.y = y;
+        pointer.down = true;
+        if (!tryBloom(x, y)) paintAt(x, y);
+      }
+
+      function onPointerMove(e) {
+        const { x, y } = clientToCanvas(e);
+        pointer.x = x;
+        pointer.y = y;
+        if (!running) return;
+        if (hueDragging) {
+          e.preventDefault();
+          setHueFromClientX(x);
+          return;
+        }
+        if (pointer.down && !(e.target.closest && e.target.closest("#hueStrip"))) {
+          e.preventDefault();
+          paintAt(x, y);
+        }
+      }
+
+      function onPointerUp() {
+        pointer.down = false;
+        hueDragging = false;
+      }
+
+      hueStrip.addEventListener("pointerdown", (e) => {
+        if (!running) return;
+        hueDragging = true;
+        hueStrip.setPointerCapture?.(e.pointerId);
+        setHueFromClientX(e.clientX);
+        e.preventDefault();
+      });
+      hueStrip.addEventListener("pointermove", (e) => {
+        if (!hueDragging) return;
+        setHueFromClientX(e.clientX);
+        e.preventDefault();
+      });
+      hueStrip.addEventListener("pointerup", onPointerUp);
+      hueStrip.addEventListener("pointercancel", onPointerUp);
+
+      canvas.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+
+      document.getElementById("playBtn").addEventListener("click", startGame);
+      document.getElementById("howPlayBtn").addEventListener("click", startGame);
+      document.getElementById("againBtn").addEventListener("click", startGame);
+      document.getElementById("howBtn").addEventListener("click", () => {
+        titleScreen.classList.add("hidden");
+        howScreen.classList.remove("hidden");
+      });
+      document.getElementById("howBackBtn").addEventListener("click", () => {
+        howScreen.classList.add("hidden");
+        titleScreen.classList.remove("hidden");
+      });
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        endScreen.classList.add("hidden");
+        titleScreen.classList.remove("hidden");
+      });
+
+      window.addEventListener("resize", () => {
+        resize();
+        titleMotes = [];
+        if (running) seedField();
+      });
+
+      resize();
+      updateHueKnob();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
