@@ -1,0 +1,15 @@
+/*
+Theme Name: Astronaut
+Theme URI: https://astronautsolutions.com
+Author: Astronaut Solutions
+Description: Custom theme shell for Mode B WordPress deployments of the Astronaut platform.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 8.2
+Text Domain: astronaut
+*/
+body{margin:0;font-family:Sora,system-ui,sans-serif;background:#05070D;color:#e8eefc}
+a{color:#38BDF8}
+.site-header,.site-footer{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.site-footer{border-top:1px solid rgba(255,255,255,.1);border-bottom:0}
+.wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
