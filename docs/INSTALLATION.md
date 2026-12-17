@@ -12,18 +12,17 @@
 ```bash
 npm install
 # leave DATABASE_URL unset to use PGlite
+# Passwords are never committed — provide them only via environment variables:
+SEED_ADMIN_PASSWORD='your-strong-password' \
+SEED_CLIENT_PASSWORD='your-client-password' \
 npm run seed
 npm run dev
 ```
 
 Open http://127.0.0.1:3000
 
-### Local development credentials (seed only)
-
-- Admin: `admin@astronautsolutions.com` / `ChangeMeAdmin!2026`
-- Client: `client@example.com` / `ChangeMeClient!2026`
-
-Change these immediately in any shared environment.
+Default seed emails (override with `SEED_ADMIN_EMAIL` / `SEED_CLIENT_EMAIL`):
+`admin@astronautsolutions.com` and `client@example.com`.
 
 ## Environment
 

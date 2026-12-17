@@ -90,35 +90,80 @@ const services = [
 async function main() {
   const db = await getDb();
   try {
-    const existing = await db.query("select id from users where email = $1", [
-      "admin@astronautsolutions.com",
-    ]);
-    if (existing.length) {
-      console.log("seed: already seeded");
-      return;
+    const contentExists = await db.query("select id from services limit 1");
+    const adminExists = await db.query(
+      "select id from users where role = 'ADMIN' limit 1",
+    );
+
+    // Bootstrap accounts only from environment — never hardcode passwords in source.
+    const adminEmail =
+      process.env.SEED_ADMIN_EMAIL?.trim() || "admin@astronautsolutions.com";
+    const adminPass = process.env.SEED_ADMIN_PASSWORD?.trim() || "";
+    const clientEmail =
+      process.env.SEED_CLIENT_EMAIL?.trim() || "client@example.com";
+    const clientPass = process.env.SEED_CLIENT_PASSWORD?.trim() || "";
+
+    let adminId = adminExists[0]?.id || null;
+    let clientId = null;
+
+    if (!adminExists.length) {
+      if (!adminPass) {
+        console.log(
+          "seed: skipping user bootstrap (set SEED_ADMIN_PASSWORD to create an admin)",
+        );
+      } else {
+        adminId = id("user");
+        const adminHash = await bcrypt.hash(adminPass, 12);
+        await db.query(
+          `insert into users (id, email, password_hash, role, full_name, company, email_verified)
+           values ($1,$2,$3,'ADMIN',$4,$5,true)`,
+          [
+            adminId,
+            adminEmail.toLowerCase(),
+            adminHash,
+            "Muhammad Umar",
+            "Astronaut Solutions",
+          ],
+        );
+        await db.query(
+          `insert into user_profiles (user_id) values ($1) on conflict do nothing`,
+          [adminId],
+        );
+        console.log(`seed: admin created for ${adminEmail.toLowerCase()}`);
+      }
     }
 
-    const adminId = id("user");
-    const clientId = id("user");
-    const adminHash = await bcrypt.hash("ChangeMeAdmin!2026", 12);
-    const clientHash = await bcrypt.hash("ChangeMeClient!2026", 12);
+    if (clientPass) {
+      const existingClient = await db.query(
+        "select id from users where email = $1",
+        [clientEmail.toLowerCase()],
+      );
+      if (!existingClient.length) {
+        clientId = id("user");
+        const clientHash = await bcrypt.hash(clientPass, 12);
+        await db.query(
+          `insert into users (id, email, password_hash, role, full_name, company, email_verified)
+           values ($1,$2,$3,'CLIENT',$4,$5,true)`,
+          [
+            clientId,
+            clientEmail.toLowerCase(),
+            clientHash,
+            "Demo Client",
+            "Example Co",
+          ],
+        );
+        await db.query(
+          `insert into user_profiles (user_id) values ($1) on conflict do nothing`,
+          [clientId],
+        );
+        console.log(`seed: client created for ${clientEmail.toLowerCase()}`);
+      }
+    }
 
-    await db.query(
-      `insert into users (id, email, password_hash, role, full_name, company, email_verified)
-       values ($1,$2,$3,'ADMIN',$4,$5,true)`,
-      [
-        adminId,
-        "admin@astronautsolutions.com",
-        adminHash,
-        "Muhammad Umar",
-        "Astronaut Solutions",
-      ],
-    );
-    await db.query(
-      `insert into users (id, email, password_hash, role, full_name, company, email_verified)
-       values ($1,$2,$3,'CLIENT',$4,$5,true)`,
-      [clientId, "client@example.com", clientHash, "Demo Client", "Example Co"],
-    );
+    if (contentExists.length) {
+      console.log("seed: catalog already present");
+      return;
+    }
 
     let order = 0;
     for (const [slug, title, category, status, summary] of services) {
@@ -264,9 +309,7 @@ async function main() {
       ],
     );
 
-    console.log("seed: complete");
-    console.log("admin: admin@astronautsolutions.com / ChangeMeAdmin!2026");
-    console.log("client: client@example.com / ChangeMeClient!2026");
+    console.log("seed: catalog complete");
   } finally {
     await db.end();
   }

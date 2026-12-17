@@ -1,11 +1,10 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
 import { createId } from "@/lib/ids";
 import { sql } from "@/lib/db";
 import { jsonError, jsonOk } from "@/lib/auth/api";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sendEmail } from "@/lib/email/send";
+import { savePrivateUpload } from "@/lib/storage/private-files";
 
 const schema = z.object({
   fullName: z.string().min(2).max(120),
@@ -50,12 +49,9 @@ export async function POST(req: Request) {
     if (file.type && !allowed.includes(file.type)) {
       return jsonError("Unsupported attachment type");
     }
-    const dir = path.join(process.cwd(), "public", "uploads", "contact");
-    await mkdir(dir, { recursive: true });
     const safeName = `${createId("file")}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
     const buf = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(dir, safeName), buf);
-    attachmentPath = `/uploads/contact/${safeName}`;
+    attachmentPath = await savePrivateUpload("contact", safeName, buf);
   }
 
   const id = createId("contact");
@@ -79,11 +75,14 @@ export async function POST(req: Request) {
     ],
   );
 
-  await sendEmail({
-    to: process.env.CONTACT_TO_EMAIL || "admin@astronautsolutions.com",
-    subject: `New contact: ${parsed.data.fullName}`,
-    text: `${parsed.data.description}\n\nFrom: ${parsed.data.email}`,
-  });
+  const notifyTo = process.env.CONTACT_TO_EMAIL?.trim();
+  if (notifyTo) {
+    await sendEmail({
+      to: notifyTo,
+      subject: `New contact: ${parsed.data.fullName}`,
+      text: `${parsed.data.description}\n\nFrom: ${parsed.data.email}`,
+    });
+  }
 
   return jsonOk({ id, ok: true });
 }

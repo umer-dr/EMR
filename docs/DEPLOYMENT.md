@@ -21,4 +21,4 @@
 - Resend (or swap email adapter) for notifications
 - WhatsApp + calendar public URLs
 - Stripe keys if enabling invoice checkout
-- Production admin password rotation
+- Bootstrap admin via `SEED_ADMIN_PASSWORD` secret (no default password in source)

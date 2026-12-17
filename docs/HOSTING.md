@@ -38,7 +38,7 @@ Put Nginx/Caddy TLS in front of port 3000.
 
 ## After go-live checklist
 
-- Change seed admin/client passwords
+- Set `SEED_ADMIN_PASSWORD` (and optional `SEED_CLIENT_PASSWORD`) as app secrets before first seed/build if you need a bootstrap admin
 - Set `NEXT_PUBLIC_APP_URL` to your public domain
 - Bind AI + email secrets for production messaging
 - Point WordPress plugin API URLs (Mode B) at this deployment if used

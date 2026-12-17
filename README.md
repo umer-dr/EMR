@@ -18,16 +18,12 @@ Next-generation AI-powered personal portfolio, MedTech innovation platform, and 
 
 ```bash
 npm install
-npm run seed
+# Choose your own passwords (not stored in the repo):
+SEED_ADMIN_PASSWORD='your-strong-password' SEED_CLIENT_PASSWORD='your-client-password' npm run seed
 npm run dev
 ```
 
-Local seed credentials (development only):
-
-- Admin: `admin@astronautsolutions.com` / `ChangeMeAdmin!2026`
-- Client: `client@example.com` / `ChangeMeClient!2026`
-
-See `docs/INSTALLATION.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, and `docs/QA_REPORT.md`.
+See `docs/INSTALLATION.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, `docs/HOSTING.md`, and `docs/QA_REPORT.md`.
 
 Company site: [astronautsolutions.com](https://astronautsolutions.com)
 

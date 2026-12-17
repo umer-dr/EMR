@@ -75,7 +75,9 @@ export async function analyzeProjectIntake(
     },
   ];
 
-  const result = await completeChat(messages);
+  const result = await completeChat(messages, undefined, {
+    allowPaidProviders: true,
+  });
   try {
     const match = result.content.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("No JSON");

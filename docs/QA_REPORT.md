@@ -34,7 +34,7 @@ Updated after verification on the delivery branch. This is not a claim of 100% b
 
 ## Remaining configuration
 
-- Bind `OPENAI_API_KEY` or `GEMINI_API_KEY` for live LLM replies
+- Bind `OPENAI_API_KEY` or `GEMINI_API_KEY` for live LLM replies (authenticated sessions)
 - Bind `RESEND_API_KEY`, `EMAIL_FROM`, `CONTACT_TO_EMAIL` for email notifications
+- Bind `SEED_ADMIN_PASSWORD` to bootstrap the first admin account
 - Set public WhatsApp/calendar URLs in the deployment environment
-- Rotate seed credentials before any shared/production use

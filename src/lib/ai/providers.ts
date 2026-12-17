@@ -91,7 +91,13 @@ export function getConfiguredProvider(): string {
 export async function completeChat(
   messages: ChatMessage[],
   preferred?: string,
+  options?: { allowPaidProviders?: boolean },
 ): Promise<AIProviderResult> {
+  // Paid LLM calls are opt-in (authenticated sessions or explicit allow flag).
+  if (!options?.allowPaidProviders) {
+    return knowledgeFallback(messages);
+  }
+
   const order = [
     preferred,
     process.env.AI_PROVIDER?.trim(),

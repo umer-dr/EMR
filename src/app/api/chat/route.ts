@@ -21,7 +21,9 @@ function sanitizeUserInput(input: string) {
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
-  const rl = await checkRateLimit(`chat:${ip}`, 40, 60 * 60 * 1000);
+  const user = await getCurrentUser();
+  const chatLimit = user ? 60 : 20;
+  const rl = await checkRateLimit(`chat:${user?.id || ip}`, chatLimit, 60 * 60 * 1000);
   if (!rl.allowed) return jsonError("Rate limit exceeded", 429);
 
   const body = await req.json().catch(() => null);
@@ -29,7 +31,6 @@ export async function POST(req: Request) {
   if (!parsed.success) return jsonError("Invalid chat payload");
 
   const message = sanitizeUserInput(parsed.data.message);
-  const user = await getCurrentUser();
 
   let conversation = await sqlOne<{ id: string }>(
     `select id from conversations where session_key = $1 order by created_at desc limit 1`,
@@ -68,10 +69,17 @@ export async function POST(req: Request) {
     [conversation.id],
   );
 
-  const result = await completeChat([
-    { role: "system", content: buildSystemPrompt(docs, custom) },
-    ...history.reverse().map((m) => ({ role: m.role, content: m.content })),
-  ]);
+  const allowPaidProviders =
+    Boolean(user) || process.env.ALLOW_PUBLIC_AI?.trim() === "true";
+
+  const result = await completeChat(
+    [
+      { role: "system", content: buildSystemPrompt(docs, custom) },
+      ...history.reverse().map((m) => ({ role: m.role, content: m.content })),
+    ],
+    undefined,
+    { allowPaidProviders },
+  );
 
   await sql(
     `insert into chat_messages (id, conversation_id, role, content, metadata)
