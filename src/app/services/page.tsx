@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import { sql } from "@/lib/db";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -42,20 +44,19 @@ export default async function ServicesPage() {
           <div key={category}>
             <h2 className="font-display text-2xl text-white">{category}</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {items.map((s) => (
-                <Link
-                  key={s.slug}
-                  href={`/services/${s.slug}`}
-                  className="glass rounded-2xl p-5 transition hover:border-electric/40"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-display text-lg text-white">{s.title}</h3>
-                    <span className="text-[10px] uppercase tracking-wider text-electric">
-                      {s.status}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-muted">{s.summary}</p>
-                </Link>
+              {items.map((s, i) => (
+                <Reveal key={s.slug} delay={i * 0.03}>
+                  <Link
+                    href={`/services/${s.slug}`}
+                    className="glass panel-shine block rounded-2xl p-5 transition hover:border-electric/40 hover:glow-ring"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-display text-lg text-white">{s.title}</h3>
+                      <StatusBadge status={s.status} />
+                    </div>
+                    <p className="mt-2 text-sm text-muted">{s.summary}</p>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </div>

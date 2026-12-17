@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import { sql } from "@/lib/db";
 import { PortfolioFilters } from "@/components/forms/portfolio-filters";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
   title: "Portfolio",
@@ -68,17 +70,26 @@ export default async function PortfolioPage({
     >
       <PortfolioFilters categories={CATEGORIES} active={category} />
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {filtered.map((p) => (
-          <Link key={p.slug} href={`/portfolio/${p.slug}`} className="glass rounded-3xl p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl text-white">{p.title}</h3>
-              {p.is_featured && (
-                <span className="text-[10px] uppercase tracking-wider text-violet">Featured</span>
-              )}
-            </div>
-            <p className="mt-2 text-xs text-electric">{p.status.replaceAll("_", " ")}</p>
-            <p className="mt-3 text-sm text-muted">{p.summary}</p>
-          </Link>
+        {filtered.map((p, i) => (
+          <Reveal key={p.slug} delay={i * 0.05}>
+            <Link
+              href={`/portfolio/${p.slug}`}
+              className="glass panel-shine block rounded-3xl p-6 transition hover:glow-ring"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-2xl text-white">{p.title}</h3>
+                <div className="flex items-center gap-2">
+                  {p.is_featured && (
+                    <span className="text-[10px] uppercase tracking-wider text-violet-200">
+                      Featured
+                    </span>
+                  )}
+                  <StatusBadge status={p.status} />
+                </div>
+              </div>
+              <p className="mt-3 text-sm text-muted">{p.summary}</p>
+            </Link>
+          </Reveal>
         ))}
         {filtered.length === 0 && (
           <p className="text-sm text-muted">No projects in this filter. Seed data or clear the filter.</p>

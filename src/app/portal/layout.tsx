@@ -20,33 +20,55 @@ export default async function PortalLayout({
   if (!user) redirect("/login");
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[220px_1fr]">
-      <aside className="glass h-fit rounded-3xl p-5">
-        <p className="text-xs uppercase tracking-[0.18em] text-electric">Client portal</p>
-        <p className="mt-2 font-display text-lg text-white">{user.full_name}</p>
-        <nav className="mt-6 flex flex-col gap-2">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="text-sm text-muted hover:text-white">
-              {l.label}
+    <div className="min-h-screen bg-gradient-to-b from-[#080D1C] to-[#05070D]">
+      <div className="border-b border-white/10 bg-black/30 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-electric">
+              Client Portal
+            </p>
+            <p className="font-display text-lg text-white">{user.full_name}</p>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <Link href="/" className="text-muted hover:text-white">
+              Site
             </Link>
-          ))}
-        </nav>
-        <form
-          action={async () => {
-            "use server";
-            const { destroySession } = await import("@/lib/auth/session");
-            await destroySession();
-            const { redirect } = await import("next/navigation");
-            redirect("/login");
-          }}
-          className="mt-8"
-        >
-          <button type="submit" className="text-xs text-muted hover:text-white">
-            Sign out
-          </button>
-        </form>
-      </aside>
-      <div>{children}</div>
+            <Link href="/start-project" className="text-electric hover:text-white">
+              New project
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-[220px_1fr]">
+        <aside className="glass h-fit rounded-3xl p-5">
+          <nav className="flex flex-col gap-2">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="rounded-xl px-3 py-2 text-sm text-muted transition hover:bg-white/5 hover:text-white"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <form
+            action={async () => {
+              "use server";
+              const { destroySession } = await import("@/lib/auth/session");
+              await destroySession();
+              const { redirect: go } = await import("next/navigation");
+              go("/login");
+            }}
+            className="mt-8"
+          >
+            <button type="submit" className="text-xs text-muted hover:text-white">
+              Sign out
+            </button>
+          </form>
+        </aside>
+        <div>{children}</div>
+      </div>
     </div>
   );
 }

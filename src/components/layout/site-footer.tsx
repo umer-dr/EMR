@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { brand } from "@/lib/content/brand";
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin") || pathname.startsWith("/portal")) {
+    return null;
+  }
+
   return (
     <footer className="border-t border-white/10 bg-black/40">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-4">
@@ -20,7 +28,11 @@ export function SiteFooter() {
           </p>
           <div className="flex flex-col gap-2">
             {brand.nav.map((item) => (
-              <Link key={item.href} href={item.href} className="text-sm text-muted hover:text-white">
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-sm text-muted hover:text-white"
+              >
                 {item.label}
               </Link>
             ))}
@@ -55,7 +67,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {brand.person.name} · {brand.company.name}. Built as a functional platform — not a static brochure.
+        © {new Date().getFullYear()} {brand.person.name} · {brand.company.name}.
+        Full-stack platform with AI, portal, and admin — ready to deploy.
       </div>
     </footer>
   );

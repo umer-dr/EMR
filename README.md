@@ -30,3 +30,14 @@ Local seed credentials (development only):
 See `docs/INSTALLATION.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, and `docs/QA_REPORT.md`.
 
 Company site: [astronautsolutions.com](https://astronautsolutions.com)
+
+
+## Hosting / go live
+
+This is a full Next.js app (not static HTML). Deploy options:
+
+- **Cursor/Grok Build** — confirm the publish proposal and choose public
+- **Vercel** — import repo, set `DATABASE_URL` + secrets
+- **Docker** — `docker compose up -d --build`
+
+See `docs/HOSTING.md` and `docs/DEPLOYMENT.md`.
